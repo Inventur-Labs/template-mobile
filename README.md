@@ -1,6 +1,6 @@
 # template-mobile
 
-Data X You starter for a native app: Expo (SDK 58), React Native, TypeScript, Expo Router and Supabase, built and shipped with EAS. Runs on iOS, Android and, if the project wants it, the web.
+Inventur Labs starter for a native app: Expo (SDK 58), React Native, TypeScript, Expo Router and Supabase, built and shipped with EAS. Runs on iOS, Android and, if the project wants it, the web.
 
 It carries the conventions our projects share: docs as the project contract, row-level security with a test for every table, configuration that fails loudly, no em dashes in customer-facing copy, and no AI attribution in git. It starts with a working sign-in: email, then a 6-digit code, with no password and no link.
 
@@ -43,7 +43,7 @@ It carries the conventions our projects share: docs as the project contract, row
    ```
 
 5. In the Supabase dashboard, under **Authentication > Emails**, paste `supabase/templates/sign-in-code.html` into both the **Confirm sign up** and **Magic link** templates, with the subject `Your <App name> code: {{ .Token }}`. In the Email provider settings, set the email OTP length to 6. Before real people sign in, set up custom SMTP (we use Resend); the built-in sender is for testing only.
-6. Connect EAS (needs an Expo account in the Data X You organization):
+6. Connect EAS (needs an Expo account in the Inventur Labs organization):
 
    ```bash
    npm install --global eas-cli

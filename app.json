@@ -8,14 +8,14 @@
     "scheme": "myapp",
     "userInterfaceStyle": "automatic",
     "ios": {
-      "bundleIdentifier": "com.dataxyou.myapp",
+      "bundleIdentifier": "com.inventurlabs.myapp",
       "supportsTablet": true,
       "infoPlist": {
         "ITSAppUsesNonExemptEncryption": false
       }
     },
     "android": {
-      "package": "com.dataxyou.myapp",
+      "package": "com.inventurlabs.myapp",
       "adaptiveIcon": {
         "backgroundColor": "#6A9756",
         "foregroundImage": "./assets/images/android-icon-foreground.png",
