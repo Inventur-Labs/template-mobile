@@ -10,7 +10,7 @@ TODO: one paragraph. Who it is for, what it does, which platforms (iOS, Android,
 
 ## Where we are
 
-- **Done:** nothing yet. The repo is a fresh copy of the Data X You mobile template: sign-in with an emailed 6-digit code, two placeholder tabs, a `profiles` table with its access-rule test, CI.
+- **Done:** nothing yet. The repo is a fresh copy of the Inventur Labs mobile template: sign-in with an emailed 6-digit code, two placeholder tabs, a `profiles` table with its access-rule test, CI.
 - **Next:** Phase 0 in `docs/03-PHASE-PLAN.md`.
 
 ## The docs are the contract
@@ -59,7 +59,7 @@ User-facing copy never uses em dashes (owner preference). Use a period, comma or
 
 ## Services and decisions
 
-- GitHub: `Data-X-You/TODO`. Expo project: TODO. Bundle id and package: `com.dataxyou.TODO`.
+- GitHub: `Inventur-Labs/TODO`. Expo project: TODO. Bundle id and package: `com.inventurlabs.TODO`.
 - Supabase project refs: dev `TODO`, prod `TODO`.
 - Email: sign-in codes, never links. Custom SMTP through Resend before launch; the template is `supabase/templates/sign-in-code.html`.
 - Things only the owner can do: TODO (Apple and Google developer accounts, store listings and screenshots, privacy policy, anything customer-facing that needs their voice).

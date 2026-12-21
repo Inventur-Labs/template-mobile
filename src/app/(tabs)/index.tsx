@@ -10,7 +10,7 @@ export default function HomeScreen() {
     <View style={[styles.screen, { backgroundColor: colors.background }]}>
       <Text style={[styles.title, { color: colors.accent }]}>My App</Text>
       <Text style={[styles.body, { color: colors.textSecondary }]}>
-        Started from the Data X You mobile template. Edit src/app/(tabs)/index.tsx to begin.
+        Started from the Inventur Labs mobile template. Edit src/app/(tabs)/index.tsx to begin.
       </Text>
     </View>
   );
