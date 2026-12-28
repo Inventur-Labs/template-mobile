@@ -10,6 +10,8 @@ Each phase ends with something the owner can see and use.
 - [ ] Supabase dev project created and linked; first migration pushed
 - [ ] EAS project connected (`eas init`); environment variables set for each EAS environment
 - [ ] Sign-in email template pasted into the Supabase dashboard
+- [ ] GA4 property and Sentry project created and their values set (README, Analytics and monitoring)
+- [ ] UptimeRobot monitor added
 - [ ] CI green on `main`; branch protection on
 
 ### Acceptance criteria
