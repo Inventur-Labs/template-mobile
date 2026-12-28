@@ -30,6 +30,9 @@ export function initMonitoring(): void {
     sendDefaultPii: false,
     attachScreenshot: false,
     attachViewHierarchy: false,
+    // iPhone's own network breadcrumbs keep the query of every address, and a
+    // crash report sends them without passing through the filter below.
+    enableNetworkBreadcrumbs: false,
     beforeBreadcrumb: cleanBreadcrumb,
     beforeSend: (event) => {
       delete event.user;

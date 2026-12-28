@@ -14,16 +14,18 @@
  * person typed: Google's terms forbid personal information.
  */
 import type * as FirebaseAnalytics from '@react-native-firebase/analytics';
+import Constants from 'expo-constants';
 import { Platform } from 'react-native';
 
 type EventParams = Record<string, string | number | boolean>;
 type Firebase = typeof FirebaseAnalytics;
 
-const enabled = process.env.EXPO_PUBLIC_ANALYTICS_ENABLED === 'true' && Platform.OS !== 'web';
+// Set by app.config.js when the project has its Firebase files.
+const linked = Platform.OS !== 'web' && Constants.expoConfig?.extra?.firebase === true;
+const enabled = linked && process.env.EXPO_PUBLIC_ANALYTICS_ENABLED === 'true';
 
-/** Loaded only when switched on. Analytics must never break the app, so a failure is only a warning. */
+/** Analytics must never break the app, so a failure is only a warning. */
 function withFirebase(run: (firebase: Firebase) => unknown): void {
-  if (!enabled) return;
   try {
     // eslint-disable-next-line @typescript-eslint/no-require-imports
     Promise.resolve(run(require('@react-native-firebase/analytics'))).catch(warn);
@@ -33,14 +35,20 @@ function withFirebase(run: (firebase: Firebase) => unknown): void {
 }
 
 function warn(error: unknown): void {
-  console.warn('Analytics is on, but this build has no working Firebase setup.', error);
+  console.warn('Google Analytics did not work in this build.', error);
 }
 
+/**
+ * Call once at startup. Firebase remembers this choice on the phone, so "off"
+ * has to be said too, or an update that turns analytics off would not stop it.
+ */
 export function initAnalytics(): void {
-  withFirebase((fb) => fb.setAnalyticsCollectionEnabled(fb.getAnalytics(), true));
+  if (!linked) return;
+  withFirebase((fb) => fb.setAnalyticsCollectionEnabled(fb.getAnalytics(), enabled));
 }
 
 export function track(event: string, params: EventParams = {}): void {
+  if (!enabled) return;
   withFirebase((fb) => fb.logEvent(fb.getAnalytics(), event, params));
 }
 

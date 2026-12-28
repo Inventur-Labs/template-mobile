@@ -27,6 +27,8 @@ module.exports = ({ config }) => {
   return {
     ...config,
     plugins,
+    // Tells src/lib/analytics.ts that this build has Firebase in it.
+    extra: { ...config.extra, firebase: true },
     ios: { ...config.ios, googleServicesFile: IOS_FILE },
     android: {
       ...config.android,

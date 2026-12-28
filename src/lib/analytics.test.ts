@@ -7,7 +7,14 @@ const mockFirebase = {
 };
 jest.mock('@react-native-firebase/analytics', () => mockFirebase);
 
-function loadWith(value: string | undefined): typeof Analytics {
+const mockExtra: { firebase?: boolean } = {};
+jest.mock('expo-constants', () => ({
+  __esModule: true,
+  default: { expoConfig: { extra: mockExtra } },
+}));
+
+function loadWith(value: string | undefined, linked = true): typeof Analytics {
+  mockExtra.firebase = linked;
   jest.resetModules();
   if (value === undefined) delete process.env.EXPO_PUBLIC_ANALYTICS_ENABLED;
   else process.env.EXPO_PUBLIC_ANALYTICS_ENABLED = value;
@@ -19,11 +26,19 @@ describe('analytics', () => {
   beforeEach(() => jest.clearAllMocks());
   afterAll(() => delete process.env.EXPO_PUBLIC_ANALYTICS_ENABLED);
 
-  it('never touches Firebase until it is switched on', () => {
-    const { initAnalytics, track } = loadWith(undefined);
+  it('never touches Firebase in a build without it', () => {
+    const { initAnalytics, track } = loadWith('true', false);
     initAnalytics();
     track('sign_up');
     expect(mockFirebase.getAnalytics).not.toHaveBeenCalled();
+  });
+
+  it('tells Firebase to stop, and sends nothing, while switched off', () => {
+    const { initAnalytics, track } = loadWith(undefined);
+    initAnalytics();
+    track('sign_up');
+    expect(mockFirebase.setAnalyticsCollectionEnabled).toHaveBeenCalledWith('analytics', false);
+    expect(mockFirebase.logEvent).not.toHaveBeenCalled();
   });
 
   it('starts collecting and sends events once switched on', () => {
@@ -34,7 +49,7 @@ describe('analytics', () => {
     expect(mockFirebase.logEvent).toHaveBeenCalledWith('analytics', 'purchase', { value: 5 });
   });
 
-  it('warns instead of crashing when the build has no Firebase', () => {
+  it('warns instead of crashing when Firebase fails', () => {
     const warn = jest.spyOn(console, 'warn').mockImplementation(() => {});
     mockFirebase.getAnalytics.mockImplementationOnce(() => {
       throw new Error('No Firebase App');
