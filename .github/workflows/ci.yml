@@ -57,6 +57,11 @@ jobs:
         run: node scripts/test-db.mjs
       - name: The health check answers
         run: curl --fail --silent --show-error --retry 5 --retry-delay 3 --retry-all-errors http://127.0.0.1:54321/functions/v1/health
+      - name: Show the function's logs
+        if: failure()
+        run: |
+          curl --silent http://127.0.0.1:54321/functions/v1/health || true
+          docker logs --tail 60 "$(docker ps --quiet --filter name=supabase_edge_runtime)"
 
   commits:
     name: Commit messages
