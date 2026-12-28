@@ -1,14 +1,27 @@
-import { DarkTheme, DefaultTheme, SplashScreen, Stack, ThemeProvider } from 'expo-router';
+import {
+  DarkTheme,
+  DefaultTheme,
+  SplashScreen,
+  Stack,
+  ThemeProvider,
+  useSegments,
+} from 'expo-router';
 import { StatusBar } from 'expo-status-bar';
 import { useEffect } from 'react';
 import { useColorScheme } from 'react-native';
 
 import { useTheme } from '@/hooks/use-theme';
+import { initAnalytics, trackScreen } from '@/lib/analytics';
+import { initMonitoring, withMonitoring } from '@/lib/monitoring';
 import { SessionProvider, useSession } from '@/lib/session';
 
 SplashScreen.preventAutoHideAsync();
+initMonitoring();
+initAnalytics();
 
-export default function RootLayout() {
+export default withMonitoring(RootLayout);
+
+function RootLayout() {
   return (
     <SessionProvider>
       <RootNavigator />
@@ -20,10 +33,15 @@ function RootNavigator() {
   const dark = useColorScheme() === 'dark';
   const colors = useTheme();
   const { session, isLoading } = useSession();
+  const route = useSegments().join('/');
 
   useEffect(() => {
     if (!isLoading) SplashScreen.hide();
   }, [isLoading]);
+
+  useEffect(() => {
+    if (!isLoading) trackScreen(route);
+  }, [isLoading, route]);
 
   if (isLoading) return null;
 

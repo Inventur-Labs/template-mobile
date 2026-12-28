@@ -55,6 +55,8 @@ jobs:
         run: supabase start -x studio,imgproxy
       - name: Access-rule tests (supabase/tests)
         run: node scripts/test-db.mjs
+      - name: The health check answers
+        run: curl --fail --silent --show-error --retry 5 --retry-delay 3 --retry-all-errors http://127.0.0.1:54321/functions/v1/health
 
   commits:
     name: Commit messages
