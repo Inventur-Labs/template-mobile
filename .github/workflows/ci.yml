@@ -57,6 +57,13 @@ jobs:
         run: node scripts/test-db.mjs
       - name: The health check answers
         run: curl --fail --silent --show-error --retry 5 --retry-delay 3 --retry-all-errors http://127.0.0.1:54321/functions/v1/health
+      - name: The health check notices a stopped database
+        run: |
+          docker stop "$(docker ps --quiet --filter name=supabase_db)"
+          sleep 16 # an answer is kept for 15 seconds
+          code=$(curl --silent --output /dev/null --write-out '%{http_code}' http://127.0.0.1:54321/functions/v1/health)
+          echo "Answered $code"
+          test "$code" = 503
       - name: Show the function's logs
         if: failure()
         run: |

@@ -1,17 +1,18 @@
 // Health check for UptimeRobot: 200 when the database answers, 503 when it does
 // not. Anyone can open it, so it says nothing more; the reason is in the logs.
-import postgres from 'npm:postgres@3.4.7';
+import { Client } from 'jsr:@db/postgres@0.19.5';
 
 import { createHealthCheck } from './check.ts';
 
-const sql = postgres(Deno.env.get('SUPABASE_DB_URL')!, {
-  max: 1,
-  idle_timeout: 20,
-  connect_timeout: 5,
-  prepare: false,
+const databaseAnswers = createHealthCheck(async () => {
+  const client = new Client(Deno.env.get('SUPABASE_DB_URL'));
+  try {
+    await client.connect();
+    await client.queryArray('select 1');
+  } finally {
+    await client.end();
+  }
 });
-
-const databaseAnswers = createHealthCheck(() => sql`select 1`);
 
 Deno.serve(async () => {
   const ok = await databaseAnswers();
