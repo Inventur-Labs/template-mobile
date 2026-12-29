@@ -57,7 +57,7 @@ It carries the conventions our projects share: docs as the project contract, row
 
 7. In GitHub: **Settings > Branches**, protect `main` and require the CI checks.
 
-You need Node 24 (see `.nvmrc`; 22.13 or later also works) and the [Supabase CLI](https://supabase.com/docs/guides/local-development/cli/getting-started). For the simulators: Xcode (Mac only) and Android Studio.
+You need Node 24.12 or later (see `.nvmrc`; the Firebase packages require it) and the [Supabase CLI](https://supabase.com/docs/guides/local-development/cli/getting-started). For the simulators: Xcode (Mac only) and Android Studio.
 
 ## Run it
 
@@ -108,12 +108,27 @@ Add packages with `npx expo install <package>`, not `npm install`: it picks the 
 
 Copy `.env.example` to `.env.local`. For builds, the same names live in EAS environment variables.
 
-| Variable                               | What it is                                                                        |
-| -------------------------------------- | --------------------------------------------------------------------------------- |
-| `EXPO_PUBLIC_SUPABASE_URL`             | Supabase project URL                                                              |
-| `EXPO_PUBLIC_SUPABASE_PUBLISHABLE_KEY` | Publishable key (`sb_publishable_...`). Public by design; RLS does the protecting |
+| Variable                                            | What it is                                                                            |
+| --------------------------------------------------- | ------------------------------------------------------------------------------------- |
+| `EXPO_PUBLIC_SUPABASE_URL`                          | Supabase project URL                                                                  |
+| `EXPO_PUBLIC_SUPABASE_PUBLISHABLE_KEY`              | Publishable key (`sb_publishable_...`). Public by design; RLS does the protecting     |
+| `EXPO_PUBLIC_SENTRY_DSN`                            | Optional. Sentry address for error reports. Blank turns reporting off                 |
+| `EXPO_PUBLIC_ANALYTICS_ENABLED`                     | Optional. `true` turns on Google Analytics. Production only                           |
+| `SENTRY_ORG`, `SENTRY_PROJECT`, `SENTRY_AUTH_TOKEN` | Optional. Upload source maps during EAS builds. The token is a secret, so only in EAS |
 
-Both are required. `EXPO_PUBLIC_*` values are compiled into the app, so anyone can read them: never put a secret in one. Anything that needs a secret runs in a Supabase Edge Function. Use the new Supabase API keys and leave the legacy `anon` and `service_role` keys disabled.
+The two Supabase values are required. `EXPO_PUBLIC_*` values are compiled into the app, so anyone can read them: never put a secret in one. Anything that needs a secret runs in a Supabase Edge Function. Use the new Supabase API keys and leave the legacy `anon` and `service_role` keys disabled.
+
+## Analytics and monitoring
+
+Every project uses the same tools (ADR-002 in `docs/02-ARCHITECTURE.md`). Each one is off until its values are set.
+
+### Setup
+
+1. **Google Analytics:** in the product's GA4 property, link a Firebase project and add the iOS and Android apps. Save the two files Firebase gives you as `google-services.json` and `GoogleService-Info.plist` and commit them (they hold identifiers, not secrets). Set `EXPO_PUBLIC_ANALYTICS_ENABLED=true` in the **production** EAS environment, then make a new build. Until both files are there, no Firebase code goes into the app. Send events with `track()` from `src/lib/analytics.ts`. Settle the consent question in `docs/04-OPEN-QUESTIONS.md` before you switch it on.
+2. **Sentry:** create a React Native project. Set `EXPO_PUBLIC_SENTRY_DSN`, `SENTRY_ORG`, `SENTRY_PROJECT` and `SENTRY_AUTH_TOKEN` (sensitive) in the preview and production EAS environments. After an `eas update`, run `eas env:exec --environment production 'npx sentry-expo-upload-sourcemaps dist'` (or `preview`), so the upload gets those values.
+3. **UptimeRobot:** an app has no address to watch, so watch its backend. Deploy the function with `supabase functions deploy health`, then add an HTTP(s) monitor for `https://<project-ref>.supabase.co/functions/v1/health`. It answers 200 when the database does, and 503 when it does not.
+
+With Firebase switched on, iOS builds with dynamic frameworks (`app.config.js`), which some native packages do not support. Check a development build on both platforms before relying on it.
 
 ## Database
 

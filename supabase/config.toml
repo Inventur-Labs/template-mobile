@@ -22,3 +22,7 @@ content_path = "./supabase/templates/sign-in-code.html"
 [auth.email.template.magic_link]
 subject = "Your My App code: {{ .Token }}"
 content_path = "./supabase/templates/sign-in-code.html"
+
+# Health check for UptimeRobot. Open to anyone; it only says ok or error.
+[functions.health]
+verify_jwt = false

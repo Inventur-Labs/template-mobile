@@ -22,6 +22,7 @@ Read `docs/` before proposing changes. `docs/00-README.md` is the map. The ADRs 
 - `src/app/`: screens (Expo Router). `_layout.tsx` holds the splash screen and the sign-in guard (`Stack.Protected`); `(tabs)/` is the signed-in app.
 - `src/lib/env.ts`: environment values. `src/lib/supabase.ts`: the client. `src/lib/session.tsx`: `useSession()`.
 - `src/constants/theme.ts` and `src/hooks/use-theme.ts`: colors and spacing. Use `useTheme()`, not hard-coded colors.
+- `src/lib/analytics.ts` (Google Analytics, `track()`), `src/lib/monitoring.ts` (Sentry), `app.config.js` (switches their native parts on), `supabase/functions/health/` (UptimeRobot).
 - `supabase/migrations/`, `supabase/tests/`, `supabase/templates/`: schema, access-rule tests, and the sign-in email.
 - `scripts/`: repo checks. Keep scripts as files here rather than long inline commands.
 
@@ -50,6 +51,7 @@ Never add AI attribution anywhere. No Co-Authored-By trailers, no "Generated wit
 ## Environment and secrets
 
 - Environment values have no fallbacks by design (`src/lib/env.ts`). Missing configuration must fail loudly; never add a default to make an error go away.
+- The one exception is analytics and error reporting (ADR-002): blank means off. Never send names, emails, health details or typed text to either.
 - Everything in the app is public, including every `EXPO_PUBLIC_*` value. Only the publishable key goes in the app. Anything that needs a secret (the Supabase secret key, a paid API key) runs in a Supabase Edge Function that holds it as a secret. Never print or commit a secret.
 - `.env.local` points at the dev project. EAS environment variables hold the values for each build profile.
 

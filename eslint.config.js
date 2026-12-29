@@ -17,6 +17,11 @@ module.exports = defineConfig([
     },
   },
   {
+    // Build configuration runs in Node.js.
+    files: ['*.js'],
+    languageOptions: { globals: { __dirname: 'readonly' } },
+  },
+  {
     // Edge Functions run on Deno with their own imports.
     ignores: [
       'dist/**',
