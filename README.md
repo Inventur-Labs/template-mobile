@@ -4,6 +4,23 @@ Inventur Labs starter for a native app: Expo (SDK 58), React Native, TypeScript,
 
 It carries the conventions our projects share: docs as the project contract, row-level security with a test for every table, configuration that fails loudly, no em dashes in customer-facing copy, and no AI attribution in git. It starts with a working sign-in: email, then a 6-digit code, with no password and no link.
 
+## Start here
+
+To look at the template itself, or after you made a project from it (then use its own name). New computer? Do [Set up a computer](CONTRIBUTING.md#set-up-a-computer-once) first.
+
+```powershell
+gh repo clone Inventur-Labs/template-mobile
+cd template-mobile
+fnm use --install-if-missing
+npm ci
+Copy-Item .env.example .env.local
+npm start
+```
+
+You should see a QR code and a list of keys. Press `a` for an Android emulator, or `w` for the browser. To sign in or save something, start the local database first with `supabase start` (needs Docker Desktop). The example settings already point at it.
+
+How we work together, and what a merge publishes: [CONTRIBUTING.md](CONTRIBUTING.md).
+
 ## Start a project from it
 
 1. On GitHub, click **Use this template**, name the repo, and clone it.
@@ -26,11 +43,11 @@ It carries the conventions our projects share: docs as the project contract, row
    npm install
    ```
 
-   ```bash
-   cp .env.example .env.local
+   ```powershell
+   Copy-Item .env.example .env.local
    ```
 
-   Fill in `.env.local` (see [Environment variables](#environment-variables)).
+   Put your own project in `.env.local` once you have it, in step 4 (see [Environment variables](#environment-variables)).
 
 4. Create a Supabase project (dev first), then link it and push the migrations:
 
